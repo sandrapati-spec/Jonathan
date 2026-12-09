@@ -1,0 +1,13 @@
+{
+  "appId": "com.srujan.jonathan",
+  "appName": "Jonathan",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#1e3a8a"
+    }
+  }
+}

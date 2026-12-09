@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Jonathan — Daily Companion</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23172554'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-size='36' font-weight='800' fill='%23ffffff'%3EJ%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --nav-height: 64px;
+      --sidebar-width: 230px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sidebar-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 1.1rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .platform-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* Workspace & Nav */
+    .workspace {
+      flex: 1;
+      display: flex;
+    }
+
+    .sidebar {
+      display: none;
+      width: var(--sidebar-width);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      flex-direction: column;
+      gap: 6px;
+      transition: width 0.2s ease;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar { width: 72px; }
+    .app-shell.sidebar-collapsed .nav-label { display: none; }
+
+    .sidebar .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    .sidebar .nav-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .sidebar .nav-btn.active { background: var(--accent-soft); color: var(--primary); }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 16px calc(var(--nav-height) + 92px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .bottom-nav .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .bottom-nav .nav-btn .nav-icon { font-size: 1.2rem; line-height: 1; }
+    .bottom-nav .nav-btn.active { color: var(--accent); }
+
+    /* Shared Cards & Controls */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-greeting { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+    .hero-date { font-size: 0.9rem; opacity: 0.9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
+
+    .badge-ok {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-focus { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #ffffff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .stat-value { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+
+    /* Sub-nav Pills (More Tab) */
+    .sub-tabs-bar.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .sub-tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .sub-tab-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Slots & Schedule Styles */
+    .schedule-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .segmented-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .segmented-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .day-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .day-pill {
+      flex: 1;
+      min-width: 44px;
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .day-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .slot-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .slot-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .slot-card.status-now { border-left-color: var(--success); background: #f0fdf4; }
+    .slot-card.status-past { opacity: 0.72; border-left-color: #94a3b8; }
+
+    .slot-time-col {
+      min-width: 72px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 2px;
+    }
+
+    .slot-time-end {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .slot-body { flex: 1; min-width: 0; }
+    .slot-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .slot-name { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+
+    .slot-status-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slot-status-tag.now { background: var(--success-bg); color: var(--success); }
+    .slot-status-tag.next { background: var(--accent-soft); color: var(--accent); }
+
+    .slot-notes-preview {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .slot-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .chip-alarm { background: #fef3c7; color: #92400e; }
+    .chip-diary { background: #ede9fe; color: #5b21b6; }
+    .chip-timer { background: #e0f2fe; color: #0369a1; }
+
+    .empty-state { text-align: center; padding: 28px 18px; }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; }
+    .empty-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+
+    .back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-textarea { min-height: 92px; resize: vertical; }
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .day-checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .day-check-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .day-check-btn.selected { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .preset-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .preset-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .toggle-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .toggle-title { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+    .toggle-desc { font-size: 0.78rem; color: var(--text-muted); }
+    .toggle-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+
+    .sub-panel {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+    }
+
+    .detail-notes {
+      white-space: pre-wrap;
+      font-size: 0.93rem;
+      color: var(--text);
+      background: var(--surface-soft);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .detail-module {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-top: 12px;
+    }
+
+    .timer-live-info {
+      cursor: pointer;
+    }
+
+    .timer-banner-focus {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 16px);
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.visible { opacity: 1; }
+
+    /* Smart Brain Modal & Quick-Reply Chips */
+    .brain-fab-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bfdbfe;
+    }
+
+    .brain-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1400;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .brain-modal-backdrop.open {
+      display: flex;
+    }
+
+    .brain-modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .brain-modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+    }
+
+    .brain-chat-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+      min-height: 220px;
+    }
+
+    .brain-bubble {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+
+    .brain-bubble.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .brain-bubble.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .brain-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px 4px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .brain-quick-row:empty {
+      display: none;
+    }
+
+    .brain-quick-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .brain-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Floating AI Voice Orb */
+    .jonathan-floating-orb {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom));
+      z-index: 1100;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .jonathan-floating-orb:active {
+      transform: scale(0.94);
+    }
+
+    .jonathan-floating-orb.speaking {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      animation: orbPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45), 0 8px 24px rgba(30, 58, 138, 0.36); }
+      50% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0), 0 8px 24px rgba(30, 58, 138, 0.36); }
+    }
+
+    /* Smart Brain Header Controls */
+    .brain-head-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brain-pill-toggle {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+
+    .brain-pill-toggle.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .brain-pill-stop {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Voice Diary Banner & Dictation Sheet */
+    .voice-diary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+    }
+
+    .voice-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .voice-dictate-mini {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Responsive Desktop Overrides (kept last so mobile rules never override them) */
+    @media (min-width: 768px) {
+      .sidebar-toggle { display: inline-flex; }
+      .sidebar { display: flex; }
+      .bottom-nav { display: none; }
+      .main-content { padding: 24px 28px 64px; }
+      .toast { bottom: 24px; }
+      .jonathan-floating-orb {
+        right: 26px;
+        bottom: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Core Language, Content Sync & Chat Engines + Feature Modules (v3.5) -->
+  <script src="./lang.js?v=3.5"></script>
+  <script src="./content-sync.js?v=3.5"></script>
+  <script src="./chat.js?v=3.5"></script>
+  <script src="./diary.js?v=3.5"></script>
+  <script src="./timer.js?v=3.5"></script>
+  <script src="./media.js?v=3.5"></script>
+  <script src="./word.js?v=3.5"></script>
+  <script src="./voice.js?v=3.5"></script>
+  <script src="./routine.js?v=3.5"></script>
+  <script src="./companion.js?v=3.5"></script>
+  <script src="./tools.js?v=3.5"></script>
+  <script src="./tasks.js?v=3.5"></script>
+  <script src="./alarms.js?v=3.5"></script>
+  <script type="module" src="./brain-bridge.js?v=3.5"></script>
+
+  <script>
+    /* ============================================================
+       0. SAFETY ERROR GUARD (Prevents Silent Blank Screens)
+       ============================================================ */
+    window.addEventListener('error', function (ev) {
+      var el = document.getElementById('app');
+      if (el && !el.innerHTML.trim()) {
+        el.innerHTML =
+          '<div style="padding:20px;font-family:system-ui,sans-serif;">' +
+          '<h2 style="color:#b91c1c;margin-bottom:8px;">Startup Error</h2>' +
+          '<p style="color:#334155;">' + String(ev.message || 'Unknown error') + '</p>' +
+          '</div>';
+      }
+    });
+
+    /* ============================================================
+       1. PLATFORM & LOCAL DATABASE LAYER (7 TABLES)
+       ============================================================ */
+    const APP_VERSION = 'v3.5';
+    const NAV_STATE_KEY = 'jonathan_nav_state_v1';
+    const DB_NAME = 'jonathan_local_db';
+    const DB_VERSION = 1;
+    const STORES = {
+      SLOTS: 'slots',
+      SLOT_ATTACHMENTS: 'slot_attachments',
+      DIARY_ENTRIES: 'diary_entries',
+      TIMER_SESSIONS: 'timer_sessions',
+      MEDIA_LIBRARY: 'media_library',
+      VERSES: 'verses',
+      STORIES: 'stories'
+    };
+
+    function isNativePlatform() {
+      return Boolean(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === 'function' &&
+        window.Capacitor.isNativePlatform()
+      );
+    }
+
+    function getPlatformName() {
+      if (isNativePlatform() && window.Capacitor.getPlatform) {
+        return window.Capacitor.getPlatform();
+      }
+      return 'web';
+    }
+
+    function getPlatformDisplayLabel() {
+      const p = getPlatformName();
+      const label = p === 'android' ? 'Android' : p === 'ios' ? 'iOS' : 'Web';
+      return `${label} ${APP_VERSION}`;
+    }
+
+    let dbPromise = null;
+    let neuralUnsubscribe = null;
+
+    function generateId(prefix = 'id') {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return `${prefix}_${crypto.randomUUID()}`;
+      }
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const idb = event.target.result;
+          if (!idb.objectStoreNames.contains(STORES.SLOTS)) {
+            const s = idb.createObjectStore(STORES.SLOTS, { keyPath: 'id' });
+            s.createIndex('by_start_time', 'startTime', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.SLOT_ATTACHMENTS)) {
+            const s = idb.createObjectStore(STORES.SLOT_ATTACHMENTS, { keyPath: 'id' });
+            s.createIndex('by_slot', 'slotId', { unique: false });
+            s.createIndex('by_media', 'mediaId', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.DIARY_ENTRIES)) {
+            const s = idb.createObjectStore(STORES.DIARY_ENTRIES, { keyPath: 'id' });
+            s.createIndex('by_date', 'date', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.TIMER_SESSIONS)) {
+            const s = idb.createObjectStore(STORES.TIMER_SESSIONS, { keyPath: 'id' });
+            s.createIndex('by_slot', 'slotId', { unique: false });
+            s.createIndex('by_start', 'startTime', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.MEDIA_LIBRARY)) {
+            const s = idb.createObjectStore(STORES.MEDIA_LIBRARY, { keyPath: 'id' });
+            s.createIndex('by_type', 'type', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.VERSES)) {
+            const s = idb.createObjectStore(STORES.VERSES, { keyPath: 'id' });
+            s.createIndex('by_last_shown', 'lastShown', { unique: false });
+          }
+          if (!idb.objectStoreNames.contains(STORES.STORIES)) {
+            const s = idb.createObjectStore(STORES.STORIES, { keyPath: 'id' });
+            s.createIndex('by_last_shown', 'lastShown', { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return dbPromise;
+    }
+
+    async function runTx(storeName, mode, operation) {
+      const idb = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(storeName, mode);
+        const store = tx.objectStore(storeName);
+        const req = operation(store);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    const db = {
+      open: openDB,
+      generateId,
+      getAll: (storeName) => runTx(storeName, 'readonly', (s) => s.getAll()),
+      getById: (storeName, id) => runTx(storeName, 'readonly', (s) => s.get(id)),
+      getByIndex: (storeName, indexName, val) =>
+        runTx(storeName, 'readonly', (s) => s.index(indexName).getAll(val)),
+      put: (storeName, item) => runTx(storeName, 'readwrite', (s) => s.put(item)),
+      delete: (storeName, id) => runTx(storeName, 'readwrite', (s) => s.delete(id)),
+      clear: (storeName) => runTx(storeName, 'readwrite', (s) => s.clear()),
+      async getCounts() {
+        const counts = {};
+        for (const name of Object.values(STORES)) {
+          counts[name] = (await this.getAll(name)).length;
+        }
+        return counts;
+      }
+    };
+
+    /* ============================================================
+       2. SLOTS SERVICE & HELPERS
+       ============================================================ */
+    const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getLocalDateIso(d = new Date()) {
+      const p2 = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    }
+
+    function getLocalTimeHHMM(d = new Date()) {
+      const p2 = (n) => String(n).padStart(2, '0');
+      return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    }
+
+    function getTodayKey() {
+      return WEEKDAYS[new Date().getDay()];
+    }
+
+    function formatTime12h(time24) {
+      if (!time24 || !time24.includes(':')) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = Number(hStr);
+      const period = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${period}`;
+    }
+
+    function formatTimeRange(startTime, endTime) {
+      const start = formatTime12h(startTime);
+      return endTime ? `${start} – ${formatTime12h(endTime)}` : start;
+    }
+
+    function formatDaysSummary(days = []) {
+      if (!days || days.length === 0) return 'No repeat days';
+      if (days.length === 7) return 'Every day';
+      const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      const we = ['Sat', 'Sun'];
+      if (days.length === 5 && wd.every((d) => days.includes(d))) return 'Weekdays';
+      if (days.length === 2 && we.every((d) => days.includes(d))) return 'Weekends';
+      return WEEKDAYS.filter((d) => days.includes(d)).join(', ');
+    }
+
+    function toMinutes(time24) {
+      if (!time24 || !time24.includes(':')) return 0;
+      const [h, m] = time24.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getSlotStatusToday(slot) {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const startMins = toMinutes(slot.startTime);
+      const endMins = slot.endTime ? toMinutes(slot.endTime) : startMins + 30;
+      // Handle overnight slots (e.g., 23:00 to 01:00) cleanly
+      if (slot.endTime && endMins <= startMins) {
+        if (nowMins >= startMins || nowMins < endMins) return 'now';
+        return 'upcoming';
+      }
+      if (nowMins >= startMins && nowMins < endMins) return 'now';
+      if (nowMins < startMins) return 'upcoming';
+      return 'past';
+    }
+
+    const slotsService = {
+      async listAll() {
+        const slots = await db.getAll(STORES.SLOTS);
+        return slots.sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+      },
+      async save(slotInput) {
+        const nowIso = new Date().toISOString();
+        const existing = slotInput.id ? await db.getById(STORES.SLOTS, slotInput.id) : null;
+        const record = {
+          id: existing ? existing.id : db.generateId('slot'),
+          name: (slotInput.name || '').trim(),
+          startTime: slotInput.startTime || '06:00',
+          endTime: slotInput.endTime || '',
+          repeatDays:
+            Array.isArray(slotInput.repeatDays) && slotInput.repeatDays.length > 0
+              ? WEEKDAYS.filter((d) => slotInput.repeatDays.includes(d))
+              : [...WEEKDAYS],
+          notes: (slotInput.notes || '').trim(),
+          flags: {
+            alarm: Boolean(slotInput.flags?.alarm),
+            diary: Boolean(slotInput.flags?.diary),
+            timer: Boolean(slotInput.flags?.timer),
+            fullScreenReminder: Boolean(slotInput.flags?.fullScreenReminder)
+          },
+          alarmConfig: {
+            challenge: slotInput.alarmConfig?.challenge || 'math',
+            difficulty: slotInput.alarmConfig?.difficulty || 'medium',
+            ringtoneMediaId: slotInput.alarmConfig?.ringtoneMediaId || ''
+          },
+          reminderConfig: {
+            soundType: slotInput.reminderConfig?.soundType || 'ringtone',
+            ringtoneMediaId: slotInput.reminderConfig?.ringtoneMediaId || ''
+          },
+          createdAt: existing?.createdAt || nowIso,
+          updatedAt: nowIso
+        };
+        await db.put(STORES.SLOTS, record);
+        return record;
+      },
+      async remove(slotId) {
+        await db.delete(STORES.SLOTS, slotId);
+        const attachments = await db.getByIndex(STORES.SLOT_ATTACHMENTS, 'by_slot', slotId);
+        for (const att of attachments) {
+          await db.delete(STORES.SLOT_ATTACHMENTS, att.id);
+        }
+      }
+    };
+
+    /* ============================================================
+       3. APP STATE, PERSISTENT TAB MEMORY & TODAY SCHEDULE VIEW
+       ============================================================ */
+    const TABS = [
+      { id: 'today', label: 'Today', icon: '☀️' },
+      { id: 'diary', label: 'Diary', icon: '📖' },
+      { id: 'word', label: 'Word', icon: '✨' },
+      { id: 'media', label: 'Media', icon: '🎵' },
+      { id: 'more', label: 'More', icon: '⚙️' }
+    ];
+    const VALID_TAB_IDS = new Set(TABS.map((t) => t.id));
+
+    function readSavedNavState() {
+      try {
+        const raw = localStorage.getItem(NAV_STATE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    const restoredNav = readSavedNavState();
+
+    const appState = {
+      activeTab: VALID_TAB_IDS.has(restoredNav.activeTab) ? restoredNav.activeTab : 'today',
+      todaySubView: ['alarms', 'tasks'].includes(restoredNav.todaySubView) ? restoredNav.todaySubView : 'schedule',
+      diarySubView: restoredNav.diarySubView === 'prayers' ? 'prayers' : 'book',
+      moreSubView: ['hub', 'history', 'system'].includes(restoredNav.moreSubView) ? restoredNav.moreSubView : 'hub',
+      sidebarCollapsed: Boolean(restoredNav.sidebarCollapsed),
+      dbReady: false,
+      dbError: null,
+      counts: {}
+    };
+
+    let lastKnownDateIso = getLocalDateIso();
+    let lastKnownDayKey = getTodayKey();
+
+    const todayState = {
+      mode: restoredNav.todayMode === 'detail' && restoredNav.activeSlotId ? 'detail' : 'list',
+      filterMode: restoredNav.filterMode === 'all' ? 'all' : 'day',
+      selectedDay: lastKnownDayKey,
+      activeSlotId: restoredNav.activeSlotId || null,
+      editingSlotId: null,
+      confirmDelete: false,
+      slots: [],
+      formDraft: null
+    };
+
+    function syncMidnightRollover(shouldRerender = false) {
+      const curDate = getLocalDateIso();
+      if (curDate === lastKnownDateIso) return;
+      const prevDayKey = lastKnownDayKey;
+      const newDayKey = getTodayKey();
+      lastKnownDateIso = curDate;
+      lastKnownDayKey = newDayKey;
+      if (todayState.selectedDay === prevDayKey) {
+        todayState.selectedDay = newDayKey;
+      }
+      if (!voiceDiaryState.isOpen && !voiceDiaryState.message && !voiceDiaryState.passage && !voiceDiaryState.prayer) {
+        voiceDiaryState.date = curDate;
+      }
+      if (shouldRerender) render();
+    }
+
+    function persistNavState() {
+      try {
+        localStorage.setItem(
+          NAV_STATE_KEY,
+          JSON.stringify({
+            activeTab: appState.activeTab,
+            todaySubView: appState.todaySubView,
+            diarySubView: appState.diarySubView,
+            moreSubView: appState.moreSubView,
+            sidebarCollapsed: appState.sidebarCollapsed,
+            filterMode: todayState.filterMode,
+            todayMode: todayState.mode === 'detail' ? 'detail' : 'list',
+            activeSlotId: todayState.mode === 'detail' ? todayState.activeSlotId : null
+          })
+        );
+      } catch (_) {}
+    }
+
+    function uiText(key, fallback) {
+      return window.JonathanLang ? window.JonathanLang.t(key, fallback) : fallback;
+    }
+
+    function getGreeting() {
+      if (window.JonathanLang?.getGreeting) {
+        return window.JonathanLang.getGreeting(new Date().getHours(), false);
+      }
+      const hour = new Date().getHours();
+      if (hour < 12) return 'Good morning';
+      if (hour < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function getFormattedDate() {
+      if (window.JonathanLang?.formatDate) {
+        return window.JonathanLang.formatDate(new Date());
+      }
+      return new Date().toLocaleDateString(undefined, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function showToast(message) {
+      let el = document.getElementById('jonathan-global-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'jonathan-global-toast';
+        el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+      }
+      el.textContent = message;
+      el.classList.add('visible');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('visible'), 2400);
+    }
+
+    function openTimerHistory() {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = 'more';
+      appState.moreSubView = 'history';
+      persistNavState();
+      render();
+    }
+
+    function openDiaryBook() {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = 'diary';
+      appState.diarySubView = 'book';
+      persistNavState();
+      render();
+    }
+
+    function openPrayerList() {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = 'diary';
+      appState.diarySubView = 'prayers';
+      persistNavState();
+      render();
+    }
+
+    function openSystemSettings() {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = 'more';
+      appState.moreSubView = 'system';
+      persistNavState();
+      render();
+    }
+
+    function openAlarmsTab() {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = 'today';
+      appState.todaySubView = 'alarms';
+      todayState.mode = 'list';
+      persistNavState();
+      render();
+    }
+
+    function openCompanionHub(subTab = 'summary') {
+      if (window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      if (window.JonathanModules?.companion?.openSubTab) {
+        window.JonathanModules.companion.openSubTab(subTab);
+      }
+      appState.activeTab = 'more';
+      appState.moreSubView = 'hub';
+      persistNavState();
+      render();
+    }
+
+    function getModuleContext() {
+      return {
+        db,
+        STORES,
+        escapeHtml,
+        rerender: render,
+        showToast,
+        refreshData,
+        switchTab,
+        openTimerHistory,
+        openDiaryBook,
+        openPrayerList,
+        openSystemSettings,
+        openAlarmsTab,
+        openCompanionHub,
+        slots: todayState.slots
+      };
+    }
+
+    function createEmptyDraft() {
+      return {
+        name: '',
+        startTime: '06:00',
+        endTime: '',
+        repeatDays: [...WEEKDAYS],
+        notes: '',
+        flags: { alarm: false, diary: false, timer: false, fullScreenReminder: true },
+        alarmConfig: { challenge: 'math', difficulty: 'medium', ringtoneMediaId: '' },
+        reminderConfig: { soundType: 'ringtone', ringtoneMediaId: '' }
+      };
+    }
+
+    function syncDraftFromDom(container) {
+      if (!todayState.formDraft) return;
+      const g = (sel) => container.querySelector(sel);
+      if (g('#slot-name')) todayState.formDraft.name = g('#slot-name').value;
+      if (g('#slot-start')) todayState.formDraft.startTime = g('#slot-start').value;
+      if (g('#slot-end')) todayState.formDraft.endTime = g('#slot-end').value;
+      if (g('#slot-notes')) todayState.formDraft.notes = g('#slot-notes').value;
+      if (g('#flag-alarm')) todayState.formDraft.flags.alarm = g('#flag-alarm').checked;
+      if (g('#flag-diary')) todayState.formDraft.flags.diary = g('#flag-diary').checked;
+      if (g('#flag-timer')) todayState.formDraft.flags.timer = g('#flag-timer').checked;
+      if (g('#flag-fullscreen-reminder')) todayState.formDraft.flags.fullScreenReminder = g('#flag-fullscreen-reminder').checked;
+      if (!todayState.formDraft.reminderConfig) todayState.formDraft.reminderConfig = { soundType: 'ringtone', ringtoneMediaId: '' };
+      if (g('#slot-reminder-sound')) todayState.formDraft.reminderConfig.soundType = g('#slot-reminder-sound').value;
+      if (g('#slot-reminder-ringtone')) todayState.formDraft.reminderConfig.ringtoneMediaId = g('#slot-reminder-ringtone').value;
+      if (g('#alarm-challenge')) todayState.formDraft.alarmConfig.challenge = g('#alarm-challenge').value;
+      if (g('#alarm-difficulty')) todayState.formDraft.alarmConfig.difficulty = g('#alarm-difficulty').value;
+      if (g('#alarm-ringtone')) todayState.formDraft.alarmConfig.ringtoneMediaId = g('#alarm-ringtone').value;
+    }
+
+    function renderBadges(slot) {
+      const badges = [];
+      if (slot.flags?.fullScreenReminder) badges.push('<span class="chip chip-alarm">📣 Full-Screen Ring</span>');
+      if (slot.flags?.alarm) badges.push('<span class="chip chip-alarm">⏰ Alarm</span>');
+      if (slot.flags?.diary) badges.push('<span class="chip chip-diary">📖 Diary</span>');
+      if (slot.flags?.timer) badges.push('<span class="chip chip-timer">⏱️ Timer</span>');
+      return badges.length ? `<div class="slot-badges">${badges.join('')}</div>` : '';
+    }
+
+    function renderTodayList() {
+      const todayKey = getTodayKey();
+      const isViewingToday = todayState.filterMode === 'day' && todayState.selectedDay === todayKey;
+      const visibleSlots =
+        todayState.filterMode === 'all'
+          ? todayState.slots
+          : todayState.slots.filter(
+              (s) => Array.isArray(s.repeatDays) && s.repeatDays.includes(todayState.selectedDay)
+            );
+
+      const ctx = getModuleContext();
+      const todaysSlots = todayState.slots.filter(
+        (s) => Array.isArray(s.repeatDays) && s.repeatDays.includes(todayKey)
+      );
+      let nextSlotId = null;
+      let focusShortcutSlot = null;
+      if (todaysSlots.length > 0) {
+        const nowSlot = todaysSlots.find((s) => getSlotStatusToday(s) === 'now');
+        const firstUpcoming = todaysSlots.find((s) => getSlotStatusToday(s) === 'upcoming');
+        if (firstUpcoming) nextSlotId = firstUpcoming.id;
+        focusShortcutSlot = nowSlot || firstUpcoming || todaysSlots[0];
+      }
+
+      const dayStrip =
+        todayState.filterMode === 'day'
+          ? `<div class="day-strip">
+              ${WEEKDAYS.map(
+                (day) => `<button class="day-pill ${todayState.selectedDay === day ? 'active' : ''}" data-pick-day="${day}">${day}${day === todayKey ? ' •' : ''}</button>`
+              ).join('')}
+            </div>`
+          : '';
+
+      const checkinHtml = window.JonathanModules?.routine
+        ? window.JonathanModules.routine.renderCheckinCard(focusShortcutSlot, ctx)
+        : '';
+
+      const progressHtml =
+        isViewingToday && todaysSlots.length > 0 && window.JonathanModules?.routine
+          ? window.JonathanModules.routine.renderProgressCard(todaysSlots, ctx)
+          : '';
+
+      const slotsHtml =
+        visibleSlots.length === 0
+          ? `<section class="card empty-state">
+              <div class="empty-icon">📅</div>
+              <div class="empty-title">${
+                todayState.slots.length === 0
+                  ? uiText('empty_schedule_title', 'Your schedule is wide open')
+                  : `${uiText('empty_day_prefix', 'No slots scheduled for')} ${todayState.selectedDay}`
+              }</div>
+              <p class="muted">${uiText('empty_schedule_desc', 'Create any slot you want—Wake up, Pray, Read the Bible, Exercise, Study, Walk, or Call family.')}</p>
+              <div class="btn-row" style="justify-content:center;">
+                <button id="btn-empty-new-slot" class="btn btn-primary">${uiText('create_slot', '+ Create a Slot')}</button>
+              </div>
+            </section>`
+          : `<div class="slot-list">
+              ${visibleSlots
+                .map((slot) => {
+                  const status = isViewingToday ? getSlotStatusToday(slot) : null;
+                  const isDone =
+                    isViewingToday && window.JonathanModules?.routine?.isSlotDoneToday
+                      ? window.JonathanModules.routine.isSlotDoneToday(slot.id)
+                      : false;
+                  const statusClass = isDone
+                    ? 'is-completed'
+                    : status === 'now'
+                    ? 'status-now'
+                    : status === 'past'
+                    ? 'status-past'
+                    : '';
+                  let statusTag = '';
+                  if (isDone) statusTag = `<span class="slot-status-tag now">${uiText('status_done', 'Done ✓')}</span>`;
+                  else if (status === 'now') statusTag = `<span class="slot-status-tag now">${uiText('status_now', 'Now')}</span>`;
+                  else if (slot.id === nextSlotId) statusTag = `<span class="slot-status-tag next">${uiText('status_next', 'Up next')}</span>`;
+
+                  const cardHtml = `
+                    <button class="slot-card ${statusClass}" style="flex:1;" data-open-slot="${slot.id}">
+                      <div class="slot-time-col">
+                        ${formatTime12h(slot.startTime)}
+                        ${slot.endTime ? `<span class="slot-time-end">${formatTime12h(slot.endTime)}</span>` : ''}
+                      </div>
+                      <div class="slot-body">
+                        <div class="slot-title-row">
+                          <span class="slot-name">${escapeHtml(slot.name)}</span>
+                          ${statusTag}
+                        </div>
+                        ${todayState.filterMode === 'all' ? `<div class="muted" style="font-size:0.78rem;margin-top:2px;">${formatDaysSummary(slot.repeatDays)}</div>` : ''}
+                        ${slot.notes ? `<div class="slot-notes-preview">${escapeHtml(slot.notes)}</div>` : ''}
+                        ${renderBadges(slot)}
+                      </div>
+                    </button>
+                  `;
+
+                  if (isViewingToday && window.JonathanModules?.routine) {
+                    return `
+                      <div class="slot-row-wrap">
+                        <button
+                          type="button"
+                          class="slot-check-btn ${isDone ? 'done' : ''}"
+                          data-toggle-slot-check="${slot.id}"
+                          aria-label="${isDone ? 'Mark incomplete' : 'Mark complete'}"
+                          title="${isDone ? 'Completed' : 'Tap to complete'}"
+                        >
+                          ${isDone ? '✓' : '○'}
+                        </button>
+                        ${cardHtml}
+                      </div>
+                    `;
+                  }
+                  return cardHtml;
+                })
+                .join('')}
+            </div>`;
+
+      return `
+        <section class="hero-card">
+          <div class="hero-greeting">${getGreeting()}, ${escapeHtml(window.JonathanModules?.voice?.getDisplayName ? window.JonathanModules.voice.getDisplayName() : 'friend')}</div>
+          <div class="hero-date">${getFormattedDate()}</div>
+        </section>
+
+        ${checkinHtml}
+
+        <div class="schedule-toolbar">
+          <div class="segmented">
+            <button class="segmented-btn ${todayState.filterMode === 'day' ? 'active' : ''}" data-filter-mode="day">${uiText('by_day', 'By Day')}</button>
+            <button class="segmented-btn ${todayState.filterMode === 'all' ? 'active' : ''}" data-filter-mode="all">${uiText('all_slots', 'All')} (${todayState.slots.length})</button>
+          </div>
+          <button id="btn-new-slot" class="btn btn-primary">${uiText('new_slot', '+ New Slot')}</button>
+        </div>
+
+        ${dayStrip}
+        ${progressHtml}
+        ${slotsHtml}
+      `;
+    }
+
+    function renderSlotForm() {
+      const draft = todayState.formDraft || createEmptyDraft();
+      const isEditing = Boolean(todayState.editingSlotId);
+      const songs = window.JonathanModules?.tools?.getAvailableRingtones
+        ? window.JonathanModules.tools.getAvailableRingtones()
+        : [];
+
+      return `
+        <div class="back-bar">
+          <button id="btn-form-cancel" class="btn-back">${uiText('btn_cancel', '← Cancel')}</button>
+          <span class="muted" style="font-weight:600;">${isEditing ? 'Edit Slot' : 'New Slot'}</span>
+        </div>
+
+        <form id="slot-form" class="card">
+          <div class="form-group">
+            <label class="form-label" for="slot-name">Slot Name *</label>
+            <input id="slot-name" class="form-input" type="text" required placeholder="e.g., Wake up, Pray & Bible, Exercise, Study" value="${escapeHtml(draft.name)}" />
+          </div>
+
+          <div class="time-grid form-group">
+            <div>
+              <label class="form-label" for="slot-start">Start Time *</label>
+              <input id="slot-start" class="form-input" type="time" required value="${escapeHtml(draft.startTime)}" />
+            </div>
+            <div>
+              <label class="form-label" for="slot-end">End Time (optional)</label>
+              <input id="slot-end" class="form-input" type="time" value="${escapeHtml(draft.endTime)}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Repeat Days</label>
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-preset="everyday">Every day</button>
+              <button type="button" class="preset-btn" data-preset="weekdays">Weekdays</button>
+              <button type="button" class="preset-btn" data-preset="weekends">Weekends</button>
+            </div>
+            <div class="day-checkbox-grid">
+              ${WEEKDAYS.map(
+                (day) => `<button type="button" class="day-check-btn ${draft.repeatDays.includes(day) ? 'selected' : ''}" data-toggle-day="${day}">${day}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="slot-notes">Notes or Instructions</label>
+            <textarea id="slot-notes" class="form-textarea" placeholder="Add routine notes, prayer focus, workout steps, or study goals...">${escapeHtml(draft.notes)}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Attach Features to This Slot</label>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">📣 Full-Screen Ringing Reminder</div>
+                  <div class="toggle-desc">Wake screen with looping ringtone + notification when this slot starts</div>
+                </div>
+                <input id="flag-fullscreen-reminder" type="checkbox" ${draft.flags?.fullScreenReminder ? 'checked' : ''} />
+              </label>
+
+              ${
+                draft.flags?.fullScreenReminder
+                  ? `<div class="sub-panel">
+                       <div class="time-grid" style="margin-bottom:0;">
+                         <div>
+                           <label class="form-label" for="slot-reminder-sound">🔔 Reminder Sound</label>
+                           <select id="slot-reminder-sound" class="form-select">
+                             <option value="ringtone" ${(draft.reminderConfig?.soundType || 'ringtone') === 'ringtone' ? 'selected' : ''}>Phone Ringtone</option>
+                             <option value="alarm" ${draft.reminderConfig?.soundType === 'alarm' ? 'selected' : ''}>Loud Alarm Tone</option>
+                             <option value="notification" ${draft.reminderConfig?.soundType === 'notification' ? 'selected' : ''}>Notification Chime</option>
+                             <option value="silent" ${draft.reminderConfig?.soundType === 'silent' ? 'selected' : ''}>Vibrate Only</option>
+                           </select>
+                         </div>
+                         <div>
+                           <label class="form-label" for="slot-reminder-ringtone">🎵 Custom Audio</label>
+                           <select id="slot-reminder-ringtone" class="form-select">
+                             <option value="" ${!draft.reminderConfig?.ringtoneMediaId ? 'selected' : ''}>Default Tone</option>
+                             ${songs
+                               .map((s) => `<option value="${escapeHtml(s.id)}" ${draft.reminderConfig?.ringtoneMediaId === s.id ? 'selected' : ''}>🎵 ${escapeHtml(s.title)}</option>`)
+                               .join('')}
+                           </select>
+                         </div>
+                       </div>
+                     </div>`
+                  : ''
+              }
+
+              ${
+                draft.flags?.alarm
+                  ? `<label class="toggle-item">
+                       <div>
+                         <div class="toggle-title">⏰ Legacy Slot Alarm Challenge</div>
+                         <div class="toggle-desc">Uncheck to remove this legacy alarm (use Standalone Alarms tab for wake-up alarms)</div>
+                       </div>
+                       <input id="flag-alarm" type="checkbox" checked />
+                     </label>
+                     <div class="sub-panel">
+                       <div class="time-grid" style="margin-bottom:8px;">
+                         <div>
+                           <label class="form-label" for="alarm-challenge">Challenge</label>
+                           <select id="alarm-challenge" class="form-select">
+                             <option value="math" ${draft.alarmConfig?.challenge === 'math' ? 'selected' : ''}>Math Problems</option>
+                             <option value="verse" ${draft.alarmConfig?.challenge === 'verse' ? 'selected' : ''}>Type a Bible Verse</option>
+                             <option value="shake" ${draft.alarmConfig?.challenge === 'shake' ? 'selected' : ''}>Shake Phone</option>
+                           </select>
+                         </div>
+                         <div>
+                           <label class="form-label" for="alarm-difficulty">Difficulty</label>
+                           <select id="alarm-difficulty" class="form-select">
+                             <option value="easy" ${draft.alarmConfig?.difficulty === 'easy' ? 'selected' : ''}>Easy</option>
+                             <option value="medium" ${draft.alarmConfig?.difficulty === 'medium' ? 'selected' : ''}>Medium</option>
+                             <option value="hard" ${draft.alarmConfig?.difficulty === 'hard' ? 'selected' : ''}>Hard</option>
+                           </select>
+                         </div>
+                       </div>
+                       <div>
+                         <label class="form-label" for="alarm-ringtone">🎵 Alarm Ringtone</label>
+                         <select id="alarm-ringtone" class="form-select">
+                           <option value="" ${!draft.alarmConfig?.ringtoneMediaId ? 'selected' : ''}>Default Tone</option>
+                           ${songs
+                             .map((s) => `<option value="${escapeHtml(s.id)}" ${draft.alarmConfig?.ringtoneMediaId === s.id ? 'selected' : ''}>🎵 ${escapeHtml(s.title)}</option>`)
+                             .join('')}
+                         </select>
+                       </div>
+                     </div>`
+                  : ''
+              }
+
+              <div class="sub-panel" style="font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span>🔔 Need a Math/Verse/Shake wake-up alarm?</span>
+                <button type="button" id="btn-jump-standalone-alarms" class="preset-btn" style="white-space:nowrap;">⏰ Open Alarms</button>
+              </div>
+
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">📖 Prayer &amp; Bible Diary Form</div>
+                  <div class="toggle-desc">Show a quick reflection form when this slot opens</div>
+                </div>
+                <input id="flag-diary" type="checkbox" ${draft.flags.diary ? 'checked' : ''} />
+              </label>
+
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">⏱️ Start / Stop Timer</div>
+                  <div class="toggle-desc">Track and save session duration for study or any activity</div>
+                </div>
+                <input id="flag-timer" type="checkbox" ${draft.flags.timer ? 'checked' : ''} />
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" style="flex:1;">${isEditing ? 'Save Changes' : 'Create Slot'}</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function renderSlotDetail() {
+      const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+      if (!slot) {
+        todayState.mode = 'list';
+        todayState.activeSlotId = null;
+        persistNavState();
+        return renderTodayList();
+      }
+      const ctx = getModuleContext();
+      const challengeNames = {
+        math: 'Math Problems',
+        verse: 'Type a Bible Verse',
+        shake: 'Shake Phone'
+      };
+
+      const timerSectionHtml = slot.flags?.timer
+        ? window.JonathanModules?.timer
+          ? window.JonathanModules.timer.renderSlotWidget(slot, ctx)
+          : `<section class="detail-module">
+               <div class="card-title" style="margin-bottom:6px;">⏱️ Session Timer</div>
+               <p class="muted">Make sure <code>timer.js</code> is saved in your root folder next to <code>index.html</code>.</p>
+             </section>`
+        : '';
+
+      const mediaSectionHtml = window.JonathanModules?.media
+        ? window.JonathanModules.media.renderSlotWidget(slot, ctx)
+        : `<section class="detail-module">
+             <div class="card-title" style="margin-bottom:6px;">📎 Media Attachments</div>
+             <p class="muted">Make sure <code>media.js</code> is saved in your root folder next to <code>index.html</code>.</p>
+           </section>`;
+
+      return `
+        <div class="back-bar">
+          <button id="btn-detail-back" class="btn-back">${uiText('btn_back_schedule', '← Schedule')}</button>
+          <div style="display:flex;gap:8px;">
+            <button id="btn-detail-edit" class="btn btn-soft">${uiText('btn_edit', 'Edit')}</button>
+            ${
+              todayState.confirmDelete
+                ? `<button id="btn-detail-confirm-delete" class="btn btn-danger">${uiText('btn_confirm_delete', 'Tap to Delete')}</button>`
+                : `<button id="btn-detail-delete" class="btn btn-danger">${uiText('btn_delete', 'Delete')}</button>`
+            }
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" style="font-size:1.2rem;">${escapeHtml(slot.name)}</h2>
+          </div>
+          <p style="font-weight:600;color:var(--accent);margin-bottom:4px;">${formatTimeRange(slot.startTime, slot.endTime)}</p>
+          <p class="muted">${formatDaysSummary(slot.repeatDays)}</p>
+          ${renderBadges(slot)}
+          ${
+            slot.notes
+              ? `<div style="margin-top:14px;">
+                  <div class="form-label" style="margin-bottom:4px;">Notes &amp; Instructions</div>
+                  <div class="detail-notes">${escapeHtml(slot.notes)}</div>
+                </div>`
+              : ''
+          }
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" id="btn-enter-focus-mode" class="btn btn-focus" style="width:100%;">
+              ${uiText('btn_enter_focus', '🎯 Enter Full-Screen Focus Mode')}
+            </button>
+          </div>
+        </section>
+
+        ${timerSectionHtml}
+
+        ${
+          slot.flags?.fullScreenReminder
+            ? `<section class="detail-module">
+                <div class="card-title" style="margin-bottom:6px;">📣 Full-Screen Slot Reminder</div>
+                <p class="muted">
+                  Rings full-screen with notification at <strong>${formatTime12h(slot.startTime)}</strong> •
+                  Sound: <strong style="text-transform:capitalize;">${escapeHtml(slot.reminderConfig?.soundType || 'ringtone')}</strong>
+                </p>
+                <div class="btn-row">
+                  <button type="button" id="btn-slot-preview-fs" class="btn btn-primary">📣 Preview Full-Screen</button>
+                  <button type="button" id="btn-slot-test-fs-10s" class="btn btn-soft">⚡ Test Real Ring (10s)</button>
+                </div>
+              </section>`
+            : ''
+        }
+
+        ${
+          slot.flags?.alarm
+            ? `<section class="detail-module">
+                <div class="card-title" style="margin-bottom:6px;">⏰ Legacy Alarm Challenge</div>
+                <p class="muted">
+                  Challenge: <strong>${challengeNames[slot.alarmConfig?.challenge] || 'Math Problems'}</strong> •
+                  Difficulty: <strong style="text-transform:capitalize;">${escapeHtml(slot.alarmConfig?.difficulty || 'medium')}</strong>
+                </p>
+                <p class="muted" style="margin-top:4px;font-size:0.84rem;">
+                  🎵 Ringtone: <strong>${escapeHtml((() => {
+                    const songs = window.JonathanModules?.tools?.getAvailableRingtones ? window.JonathanModules.tools.getAvailableRingtones() : [];
+                    const rid = slot.alarmConfig?.ringtoneMediaId || (window.JonathanModules?.tools?.getDefaultRingtoneId ? window.JonathanModules.tools.getDefaultRingtoneId() : '');
+                    const hit = songs.find((x) => x.id === rid);
+                    return hit ? hit.title : 'Built-in Warm Chime + Spoken Greeting';
+                  })())}</strong>
+                </p>
+                <div class="btn-row">
+                  <button type="button" id="btn-slot-test-alarm" class="btn btn-primary">${uiText('btn_test_alarm', '🔔 Test Alarm Challenge')}</button>
+                  <button type="button" id="btn-slot-remove-legacy-alarm" class="btn btn-soft">Remove Legacy Alarm</button>
+                </div>
+              </section>`
+            : ''
+        }
+
+        ${
+          slot.flags?.diary
+            ? `<section class="detail-module">
+                <div class="card-title" style="margin-bottom:6px;">📖 Prayer &amp; Bible Diary</div>
+                <p class="muted">Record what you read, the message you received from God, and your prayer note.</p>
+                <div class="btn-row">
+                  <button id="btn-slot-write-diary" class="btn btn-primary">${uiText('btn_write_diary', '✍️ Write Entry Now')}</button>
+                  <button id="btn-open-diary-tab" class="btn btn-soft">${uiText('btn_open_diary', '📖 Open Diary Book')}</button>
+                </div>
+              </section>`
+            : ''
+        }
+
+        ${mediaSectionHtml}
+      `;
+    }
+
+    function renderMoreTab(ctx) {
+      const subNav = `
+        <div class="sub-tabs-bar cols-3">
+          <button type="button" class="sub-tab-btn ${appState.moreSubView === 'hub' ? 'active' : ''}" data-more-sub="hub">${uiText('more_sub_hub', '🌟 Companion')}</button>
+          <button type="button" class="sub-tab-btn ${appState.moreSubView === 'history' ? 'active' : ''}" data-more-sub="history">${uiText('more_sub_history', '⏱️ Timers')}</button>
+          <button type="button" class="sub-tab-btn ${appState.moreSubView === 'system' ? 'active' : ''}" data-more-sub="system">${uiText('more_sub_system', '⚙️ System')}</button>
+        </div>
+      `;
+
+      if (appState.moreSubView === 'hub') {
+        const body = window.JonathanModules?.companion
+          ? window.JonathanModules.companion.renderHub(ctx)
+          : `<section class="card"><p class="muted">Make sure <code>companion.js</code> is saved next to <code>index.html</code>.</p></section>`;
+        return subNav + body;
+      }
+
+      if (appState.moreSubView === 'history') {
+        const body = window.JonathanModules?.timer
+          ? window.JonathanModules.timer.renderHistory(ctx)
+          : `<section class="card"><p class="muted">Make sure <code>timer.js</code> is saved next to <code>index.html</code>.</p></section>`;
+        return subNav + body;
+      }
+
+      const storeCards = Object.values(STORES)
+        .map(
+          (name) => `<div class="stat-box"><div class="stat-label">${name}</div><div class="stat-value">${appState.counts[name] ?? 0}</div></div>`
+        )
+        .join('');
+
+      const profileCardHtml = window.JonathanModules?.voice
+        ? window.JonathanModules.voice.renderProfileCard(ctx)
+        : '';
+
+      const notifCardHtml = window.JonathanModules?.alarms
+        ? window.JonathanModules.alarms.renderNotificationSettingsCard(ctx)
+        : '';
+
+      const syncCardHtml = window.JonathanModules?.contentSync
+        ? window.JonathanModules.contentSync.renderSyncCard(ctx)
+        : '';
+
+      const nStat = window.JonathanBrainBridge?.getNeuralStatus
+        ? window.JonathanBrainBridge.getNeuralStatus()
+        : { state: 'idle', progress: 0, message: 'Ready (Lexical Layer 1 active)' };
+      const neuralCardHtml = `
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧠 Smart Brain &amp; Neural Search (${APP_VERSION} • 100% On-Device)</h2>
+            <span class="badge-ok">${nStat.ready ? 'Neural Ready' : nStat.state === 'loading' ? `${nStat.progress}%` : 'Lexical Ready'}</span>
+          </div>
+          <p class="muted" style="font-size:0.84rem;margin-bottom:10px;">
+            100% private &amp; offline (zero cloud AI). Layer 1 handles bilingual English &amp; తెలుగు replies, Bible/Prayer Companion, Schedule Assistant, Goals, Memory &amp; Vault. Optionally enable Layer 2 (<strong>all-MiniLM-L6-v2</strong>, ~23 MB cached once) for semantic search across Verses, Stories, Diary, Vault &amp; Memory.
+          </p>
+          <div class="muted" style="font-size:0.78rem;margin-bottom:10px;">
+            Status: <strong>${escapeHtml(nStat.message || 'Ready')}</strong>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" id="btn-open-brain-from-sys" class="btn btn-primary" style="flex:1;">💬 Open Smart Chat</button>
+            <button type="button" id="btn-start-neural-v3" class="btn btn-soft">${nStat.ready ? '✅ Re-Index Library' : '⚡ Load Neural Engine'}</button>
+            <button type="button" id="btn-clear-neural-v3" class="btn btn-danger">🗑️ Clear</button>
+          </div>
+        </section>
+      `;
+
+      return (
+        subNav +
+        profileCardHtml +
+        notifCardHtml +
+        syncCardHtml +
+        neuralCardHtml +
+        `
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">${uiText('sys_storage_title', 'System & Offline Storage')}</h2>
+              <span class="badge-ok">${appState.dbReady ? 'Connected' : 'Error'}</span>
+            </div>
+            <p class="muted">
+              Version: <strong>${APP_VERSION}</strong> • Platform: <strong>${getPlatformName()}</strong>
+              ${isNativePlatform() ? '(Capacitor Native)' : '(Web Browser)'}
+            </p>
+            ${appState.dbError ? `<p style="color:var(--danger);margin-top:8px;">${escapeHtml(appState.dbError)}</p>` : ''}
+            <div class="status-grid">${storeCards}</div>
+          </section>
+
+          ${
+            window.JonathanModules?.tools
+              ? window.JonathanModules.tools.renderSystemTools(ctx)
+              : `<section class="card"><p class="muted">Make sure <code>tools.js</code> is saved next to <code>index.html</code>.</p></section>`
+          }
+        `
+      );
+    }
+
+    function renderTabContent() {
+      const ctx = getModuleContext();
+      switch (appState.activeTab) {
+        case 'today': {
+          const alarmCount = window.JonathanModules?.alarms?.getActiveCount
+            ? window.JonathanModules.alarms.getActiveCount()
+            : 0;
+          const taskCount = window.JonathanModules?.tasks?.getPendingCount
+            ? window.JonathanModules.tasks.getPendingCount()
+            : 0;
+          const todayTopTabs = `
+            <div class="sub-tabs-bar cols-3">
+              <button type="button" class="sub-tab-btn ${appState.todaySubView === 'schedule' ? 'active' : ''}" data-today-top-sub="schedule">${uiText('today_sub_schedule', '📅 Schedule')}</button>
+              <button type="button" class="sub-tab-btn ${appState.todaySubView === 'tasks' ? 'active' : ''}" data-today-top-sub="tasks">${uiText('today_sub_tasks', '✅ Tasks')}${taskCount > 0 ? ` (${taskCount})` : ''}</button>
+              <button type="button" class="sub-tab-btn ${appState.todaySubView === 'alarms' ? 'active' : ''}" data-today-top-sub="alarms">${uiText('today_sub_alarms', '⏰ Alarms')}${alarmCount > 0 ? ` (${alarmCount})` : ''}</button>
+            </div>
+          `;
+          if (appState.todaySubView === 'tasks') {
+            const tBody = window.JonathanModules?.tasks
+              ? window.JonathanModules.tasks.renderTasksTab(ctx)
+              : `<section class="card"><p class="muted">Make sure <code>tasks.js</code> is saved next to <code>index.html</code>.</p></section>`;
+            return todayTopTabs + tBody;
+          }
+          if (appState.todaySubView === 'alarms') {
+            const aBody = window.JonathanModules?.alarms
+              ? window.JonathanModules.alarms.renderAlarmsTab(ctx)
+              : `<section class="card"><p class="muted">Make sure <code>alarms.js</code> is saved next to <code>index.html</code>.</p></section>`;
+            return todayTopTabs + aBody;
+          }
+          if (todayState.mode === 'form') return renderSlotForm();
+          if (todayState.mode === 'detail') return renderSlotDetail();
+          return todayTopTabs + renderTodayList();
+        }
+
+        case 'diary': {
+          const diaryTopTabs = `
+            <div class="sub-tabs-bar">
+              <button type="button" class="sub-tab-btn ${appState.diarySubView === 'book' ? 'active' : ''}" data-diary-top-sub="book">${uiText('diary_sub_book', '📖 Diary Book')}</button>
+              <button type="button" class="sub-tab-btn ${appState.diarySubView === 'prayers' ? 'active' : ''}" data-diary-top-sub="prayers">${uiText('diary_sub_prayers', '🙏 Prayer List')}</button>
+            </div>
+          `;
+          if (appState.diarySubView === 'prayers') {
+            const pBody = window.JonathanModules?.routine
+              ? window.JonathanModules.routine.renderPrayerList(ctx)
+              : `<section class="card"><p class="muted">Make sure <code>routine.js</code> is saved next to <code>index.html</code>.</p></section>`;
+            return diaryTopTabs + pBody;
+          }
+          const voiceDiaryBar = `
+            <div class="voice-diary-bar">
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;color:var(--primary);">🎙️ Voice Diary</div>
+                <div class="muted" style="font-size:0.78rem;">Speak your Bible reflection &amp; prayer in English or తెలుగు</div>
+              </div>
+              <button type="button" id="btn-open-voice-diary" class="btn btn-primary" style="white-space:nowrap;padding:8px 12px;">🎙️ Dictate</button>
+            </div>
+          `;
+          if (window.JonathanModules?.diary) {
+            return diaryTopTabs + voiceDiaryBar + window.JonathanModules.diary.render(ctx);
+          }
+          return (
+            diaryTopTabs +
+            `
+              <section class="card">
+                <div class="card-header"><h2 class="card-title">Diary Module Not Loaded</h2></div>
+                <p class="muted">Make sure <code>diary.js</code> is saved in your repository's root folder next to <code>index.html</code>.</p>
+              </section>
+            `
+          );
+        }
+
+        case 'word':
+          if (window.JonathanModules?.word) {
+            return window.JonathanModules.word.render(ctx);
+          }
+          return `
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Word Module Not Loaded</h2></div>
+              <p class="muted">Make sure <code>word.js</code> is saved in your repository's root folder next to <code>index.html</code>.</p>
+            </section>
+          `;
+
+        case 'media':
+          if (window.JonathanModules?.media) {
+            return window.JonathanModules.media.renderLibrary(ctx);
+          }
+          return `
+            <section class="card">
+              <div class="card-header"><h2 class="card-title">Media Module Not Loaded</h2></div>
+              <p class="muted">Make sure <code>media.js</code> is saved in your repository's root folder next to <code>index.html</code>.</p>
+            </section>
+          `;
+
+        case 'more':
+          return renderMoreTab(ctx);
+
+        default:
+          return '';
+      }
+    }
+
+    function renderNavButtons() {
+      return TABS.map((tab) => {
+        const label = uiText(`tab_${tab.id}`, tab.label);
+        return `<button class="nav-btn ${appState.activeTab === tab.id ? 'active' : ''}" data-tab="${tab.id}" aria-label="${label}"><span class="nav-icon" aria-hidden="true">${tab.icon}</span><span class="nav-label">${label}</span></button>`;
+      }).join('');
+    }
+
+    async function refreshData() {
+      try {
+        await db.open();
+        todayState.slots = await slotsService.listAll();
+        if (window.JonathanModules) {
+          const ctx = getModuleContext();
+          for (const mod of Object.values(window.JonathanModules)) {
+            if (typeof mod.load === 'function') {
+              await mod.load(ctx);
+            }
+          }
+        }
+        appState.counts = await db.getCounts();
+        if (window.JonathanBrainBridge?.refreshSemanticIndex) {
+          window.JonathanBrainBridge.refreshSemanticIndex(getModuleContext());
+        }
+        appState.dbReady = true;
+        appState.dbError = null;
+      } catch (err) {
+        appState.dbReady = false;
+        appState.dbError = err?.message || 'Could not open local database';
+      }
+    }
+
+    function switchTab(tabId) {
+      if (!VALID_TAB_IDS.has(tabId)) return;
+      if (appState.activeTab === 'word' && tabId !== 'word' && window.JonathanModules?.word?.stopVoice) {
+        window.JonathanModules.word.stopVoice();
+      }
+      appState.activeTab = tabId;
+      if (tabId === 'today') {
+        todayState.mode = 'list';
+        todayState.confirmDelete = false;
+      }
+      persistNavState();
+      render();
+    }
+
+    function bindTodayEvents(container) {
+      container.querySelectorAll('[data-filter-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          todayState.filterMode = btn.dataset.filterMode;
+          persistNavState();
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-pick-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          todayState.selectedDay = btn.dataset.pickDay;
+          render();
+        });
+      });
+
+      const openNewForm = () => {
+        todayState.editingSlotId = null;
+        todayState.formDraft = createEmptyDraft();
+        todayState.mode = 'form';
+        render();
+      };
+      const newBtn = container.querySelector('#btn-new-slot');
+      const emptyBtn = container.querySelector('#btn-empty-new-slot');
+      if (newBtn) newBtn.addEventListener('click', openNewForm);
+      if (emptyBtn) emptyBtn.addEventListener('click', openNewForm);
+
+      container.querySelectorAll('[data-open-slot]').forEach((card) => {
+        card.addEventListener('click', () => {
+          todayState.activeSlotId = card.dataset.openSlot;
+          todayState.confirmDelete = false;
+          todayState.mode = 'detail';
+          persistNavState();
+          render();
+        });
+      });
+
+      const cancelBtn = container.querySelector('#btn-form-cancel');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          todayState.mode = todayState.editingSlotId ? 'detail' : 'list';
+          todayState.editingSlotId = null;
+          todayState.formDraft = null;
+          persistNavState();
+          render();
+        });
+      }
+
+      container.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          syncDraftFromDom(container);
+          const p = btn.dataset.preset;
+          if (p === 'everyday') todayState.formDraft.repeatDays = [...WEEKDAYS];
+          else if (p === 'weekdays') todayState.formDraft.repeatDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+          else if (p === 'weekends') todayState.formDraft.repeatDays = ['Sat', 'Sun'];
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          syncDraftFromDom(container);
+          const day = btn.dataset.toggleDay;
+          const set = new Set(todayState.formDraft.repeatDays);
+          if (set.has(day)) {
+            if (set.size > 1) set.delete(day);
+          } else {
+            set.add(day);
+          }
+          todayState.formDraft.repeatDays = WEEKDAYS.filter((d) => set.has(d));
+          render();
+        });
+      });
+
+      const fsRemChk = container.querySelector('#flag-fullscreen-reminder');
+      if (fsRemChk) {
+        fsRemChk.addEventListener('change', () => {
+          syncDraftFromDom(container);
+          render();
+        });
+      }
+
+      const legacyAlarmChk = container.querySelector('#flag-alarm');
+      if (legacyAlarmChk) {
+        legacyAlarmChk.addEventListener('change', () => {
+          syncDraftFromDom(container);
+          render();
+        });
+      }
+
+      const jumpAlarmsBtn = container.querySelector('#btn-jump-standalone-alarms');
+      if (jumpAlarmsBtn) {
+        jumpAlarmsBtn.addEventListener('click', () => {
+          todayState.editingSlotId = null;
+          todayState.formDraft = null;
+          openAlarmsTab();
+        });
+      }
+
+      const form = container.querySelector('#slot-form');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          syncDraftFromDom(container);
+          if (!(todayState.formDraft.name || '').trim()) {
+            showToast('Please enter a slot name.');
+            return;
+          }
+          const saved = await slotsService.save({
+            id: todayState.editingSlotId,
+            ...todayState.formDraft
+          });
+          await refreshData();
+          todayState.activeSlotId = saved.id;
+          todayState.editingSlotId = null;
+          todayState.formDraft = null;
+          todayState.mode = 'detail';
+          persistNavState();
+          render();
+          showToast('Slot saved locally!');
+        });
+      }
+
+      const backBtn = container.querySelector('#btn-detail-back');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          todayState.mode = 'list';
+          todayState.confirmDelete = false;
+          persistNavState();
+          render();
+        });
+      }
+
+      const editBtn = container.querySelector('#btn-detail-edit');
+      if (editBtn) {
+        editBtn.addEventListener('click', () => {
+          const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+          if (!slot) return;
+          todayState.editingSlotId = slot.id;
+          todayState.formDraft = {
+            name: slot.name,
+            startTime: slot.startTime,
+            endTime: slot.endTime || '',
+            repeatDays: [...(slot.repeatDays || WEEKDAYS)],
+            notes: slot.notes || '',
+            flags: {
+              alarm: Boolean(slot.flags?.alarm),
+              diary: Boolean(slot.flags?.diary),
+              timer: Boolean(slot.flags?.timer),
+              fullScreenReminder: Boolean(slot.flags?.fullScreenReminder)
+            },
+            alarmConfig: {
+              challenge: slot.alarmConfig?.challenge || 'math',
+              difficulty: slot.alarmConfig?.difficulty || 'medium',
+              ringtoneMediaId: slot.alarmConfig?.ringtoneMediaId || ''
+            },
+            reminderConfig: {
+              soundType: slot.reminderConfig?.soundType || 'ringtone',
+              ringtoneMediaId: slot.reminderConfig?.ringtoneMediaId || ''
+            }
+          };
+          todayState.mode = 'form';
+          render();
+        });
+      }
+
+      const delBtn = container.querySelector('#btn-detail-delete');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          todayState.confirmDelete = true;
+          render();
+        });
+      }
+
+      const confirmDelBtn = container.querySelector('#btn-detail-confirm-delete');
+      if (confirmDelBtn) {
+        confirmDelBtn.addEventListener('click', async () => {
+          await slotsService.remove(todayState.activeSlotId);
+          await refreshData();
+          todayState.activeSlotId = null;
+          todayState.confirmDelete = false;
+          todayState.mode = 'list';
+          persistNavState();
+          render();
+          showToast('Slot deleted.');
+        });
+      }
+
+      const focusBtn = container.querySelector('#btn-enter-focus-mode');
+      if (focusBtn) {
+        focusBtn.addEventListener('click', () => {
+          if (window.JonathanModules?.media?.openFocusMode) {
+            window.JonathanModules.media.openFocusMode(todayState.activeSlotId, getModuleContext());
+          }
+        });
+      }
+
+      const writeDiaryBtn = container.querySelector('#btn-slot-write-diary');
+      if (writeDiaryBtn) {
+        writeDiaryBtn.addEventListener('click', () => {
+          if (window.JonathanModules?.diary?.openWriteForm) {
+            window.JonathanModules.diary.openWriteForm();
+          }
+          openDiaryBook();
+        });
+      }
+
+      const openDiaryBtn = container.querySelector('#btn-open-diary-tab');
+      if (openDiaryBtn) {
+        openDiaryBtn.addEventListener('click', () => openDiaryBook());
+      }
+
+      container.querySelector('#btn-slot-preview-fs')?.addEventListener('click', () => {
+        const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+        if (slot && window.JonathanModules?.tools?.launchSlotReminderOverlay) {
+          window.JonathanModules.tools.launchSlotReminderOverlay(
+            {
+              id: slot.id,
+              slotName: slot.name,
+              slotNotes: slot.notes || '',
+              slotTime: formatTime12h(slot.startTime),
+              soundType: slot.reminderConfig?.soundType || 'ringtone',
+              ringtoneMediaId: slot.reminderConfig?.ringtoneMediaId || '',
+              isNativeRinging: false,
+              isTest: true
+            },
+            getModuleContext()
+          );
+        }
+      });
+
+      container.querySelector('#btn-slot-test-fs-10s')?.addEventListener('click', () => {
+        const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+        if (slot && window.JonathanModules?.alarms?.scheduleTestSlotReminderIn10Seconds) {
+          window.JonathanModules.alarms.scheduleTestSlotReminderIn10Seconds(slot, getModuleContext());
+        }
+      });
+
+      const testAlarmBtn = container.querySelector('#btn-slot-test-alarm');
+      if (testAlarmBtn) {
+        testAlarmBtn.addEventListener('click', () => {
+          const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+          if (slot && window.JonathanModules?.tools?.launchAlarmChallenge) {
+            window.JonathanModules.tools.launchAlarmChallenge(
+              {
+                slotName: slot.name,
+                challenge: slot.alarmConfig?.challenge || 'math',
+                difficulty: slot.alarmConfig?.difficulty || 'medium',
+                ringtoneMediaId: slot.alarmConfig?.ringtoneMediaId || '',
+                isTest: true
+              },
+              getModuleContext()
+            );
+          }
+        });
+      }
+
+      container.querySelector('#btn-slot-remove-legacy-alarm')?.addEventListener('click', async () => {
+        const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+        if (!slot) return;
+        await slotsService.save({
+          ...slot,
+          flags: { ...slot.flags, alarm: false }
+        });
+        await refreshData();
+        render();
+        showToast('Legacy slot alarm removed.');
+      });
+
+      if (todayState.mode === 'list' && window.JonathanModules?.routine) {
+        window.JonathanModules.routine.bindTodayEnhancements(container, getModuleContext());
+      }
+
+      if (todayState.mode === 'detail') {
+        const slot = todayState.slots.find((s) => s.id === todayState.activeSlotId);
+        if (slot) {
+          const ctx = getModuleContext();
+          if (slot.flags?.timer && window.JonathanModules?.timer) {
+            window.JonathanModules.timer.bindSlotWidget(container, slot, ctx);
+          }
+          if (window.JonathanModules?.media) {
+            window.JonathanModules.media.bindSlotWidget(container, slot, ctx);
+          }
+        }
+      }
+    }
+
+    function render() {
+      syncMidnightRollover(false);
+      const app = document.getElementById('app');
+      const ctx = getModuleContext();
+      const platformLabel = getPlatformDisplayLabel();
+      const liveBannerHtml =
+        (window.JonathanModules?.timer ? window.JonathanModules.timer.renderLiveBanner(ctx) : '') +
+        (window.JonathanModules?.media?.renderCountdownBanner ? window.JonathanModules.media.renderCountdownBanner(ctx) : '');
+
+      app.innerHTML = `
+        <div class="app-shell ${appState.sidebarCollapsed ? 'sidebar-collapsed' : ''}">
+          <header class="topbar">
+            <div class="brand">
+              <button id="sidebar-toggle" class="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+              <div class="brand-mark">J</div>
+              <div>
+                <div class="brand-title">Jonathan</div>
+                <div class="brand-sub">${uiText('brand_sub', 'Daily Companion')}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="btn-open-smart-brain" class="brain-fab-btn" title="Smart Brain Chat (${APP_VERSION})" aria-label="Smart Brain Chat">🧠</button>
+              <span class="platform-pill">${platformLabel}</span>
+            </div>
+          </header>
+
+          ${liveBannerHtml}
+
+          <div class="workspace">
+            <aside class="sidebar" aria-label="Primary navigation">${renderNavButtons()}</aside>
+            <main id="main-content" class="main-content">${renderTabContent()}</main>
+          </div>
+
+          <nav class="bottom-nav" aria-label="Mobile navigation">${renderNavButtons()}</nav>
+        </div>
+      `;
+
+      app.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      const brainBtn = document.getElementById('btn-open-smart-brain');
+      if (brainBtn) {
+        brainBtn.addEventListener('click', () => openSmartBrainModal(false));
+      }
+
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          appState.sidebarCollapsed = !appState.sidebarCollapsed;
+          persistNavState();
+          render();
+        });
+      }
+
+      if (window.JonathanModules?.timer) {
+        window.JonathanModules.timer.bindLiveBanner(app, ctx);
+        const openActiveFocus = () => {
+          try {
+            const raw = localStorage.getItem('jonathan_active_timer_v1');
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (parsed?.slotId && window.JonathanModules?.media?.openFocusMode) {
+              window.JonathanModules.media.openFocusMode(parsed.slotId, ctx);
+            }
+          } catch (_) {}
+        };
+        const liveInfo = app.querySelector('.timer-live-info');
+        if (liveInfo) {
+          liveInfo.title = 'Tap to open Focus Mode';
+          liveInfo.addEventListener('click', openActiveFocus);
+        }
+        const stopBtn = app.querySelector('[data-banner-stop-timer]');
+        if (stopBtn && stopBtn.parentElement && !app.querySelector('[data-banner-focus-btn]')) {
+          const fBtn = document.createElement('button');
+          fBtn.type = 'button';
+          fBtn.className = 'timer-banner-focus';
+          fBtn.setAttribute('data-banner-focus-btn', '');
+          fBtn.textContent = '🎯 Focus';
+          fBtn.addEventListener('click', openActiveFocus);
+          stopBtn.parentElement.insertBefore(fBtn, stopBtn);
+        }
+      }
+
+      if (window.JonathanModules?.media?.bindCountdownBanner) {
+        window.JonathanModules.media.bindCountdownBanner(app, ctx);
+      }
+
+      const mainEl = document.getElementById('main-content');
+      if (appState.activeTab === 'today' && mainEl) {
+        mainEl.querySelectorAll('[data-today-top-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.todaySubView = btn.dataset.todayTopSub;
+            if (appState.todaySubView === 'schedule') todayState.mode = 'list';
+            persistNavState();
+            render();
+          });
+        });
+        if (appState.todaySubView === 'tasks' && window.JonathanModules?.tasks) {
+          window.JonathanModules.tasks.bindTasksTab(mainEl, ctx);
+        } else if (appState.todaySubView === 'alarms' && window.JonathanModules?.alarms) {
+          window.JonathanModules.alarms.bindAlarmsTab(mainEl, ctx);
+        } else {
+          bindTodayEvents(mainEl);
+        }
+      } else if (appState.activeTab === 'diary' && mainEl) {
+        mainEl.querySelectorAll('[data-diary-top-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.diarySubView = btn.dataset.diaryTopSub;
+            persistNavState();
+            render();
+          });
+        });
+        if (appState.diarySubView === 'prayers' && window.JonathanModules?.routine) {
+          window.JonathanModules.routine.bindPrayerList(mainEl, ctx);
+        } else {
+          mainEl.querySelector('#btn-open-voice-diary')?.addEventListener('click', openVoiceDiaryModal);
+          if (window.JonathanModules?.diary) {
+            window.JonathanModules.diary.bindEvents(mainEl, ctx);
+          }
+        }
+      } else if (appState.activeTab === 'word' && mainEl && window.JonathanModules?.word) {
+        window.JonathanModules.word.bindEvents(mainEl, ctx);
+      } else if (appState.activeTab === 'media' && mainEl && window.JonathanModules?.media) {
+        window.JonathanModules.media.bindLibrary(mainEl, ctx);
+      } else if (appState.activeTab === 'more' && mainEl) {
+        mainEl.querySelectorAll('[data-more-sub]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.moreSubView = btn.dataset.moreSub;
+            persistNavState();
+            render();
+          });
+        });
+        if (appState.moreSubView === 'hub' && window.JonathanModules?.companion) {
+          window.JonathanModules.companion.bindHub(mainEl, ctx);
+        } else if (appState.moreSubView === 'history' && window.JonathanModules?.timer) {
+          window.JonathanModules.timer.bindHistory(mainEl, ctx);
+        } else if (appState.moreSubView === 'system') {
+          if (window.JonathanModules?.voice) {
+            window.JonathanModules.voice.bindProfileCard(mainEl, ctx);
+          }
+          if (window.JonathanModules?.alarms) {
+            window.JonathanModules.alarms.bindNotificationSettingsCard(mainEl, ctx);
+          }
+          if (window.JonathanModules?.contentSync) {
+            window.JonathanModules.contentSync.bindSyncCard(mainEl, ctx);
+          }
+          mainEl.querySelector('#btn-open-brain-from-sys')?.addEventListener('click', () => openSmartBrainModal(false));
+          mainEl.querySelector('#btn-start-neural-v3')?.addEventListener('click', () => {
+            if (!window.JonathanBrainBridge) { showToast('Brain module still loading...'); return; }
+            const st = window.JonathanBrainBridge.getNeuralStatus();
+            if (st.ready) {
+              window.JonathanBrainBridge.refreshSemanticIndex(ctx);
+              showToast('Semantic verse & story index refreshed!');
+            } else {
+              if (!neuralUnsubscribe) {
+                neuralUnsubscribe = window.JonathanBrainBridge.onNeuralStatus(() => {
+                  if (appState.activeTab === 'more' && appState.moreSubView === 'system') render();
+                });
+              }
+              window.JonathanBrainBridge.startNeural(ctx);
+              showToast('Loading neural engine (~23 MB, cached once)...');
+              render();
+            }
+          });
+          mainEl.querySelector('#btn-clear-neural-v3')?.addEventListener('click', () => {
+            if (window.JonathanBrainBridge?.clearNeural) {
+              window.JonathanBrainBridge.clearNeural();
+              showToast('Neural cache cleared.');
+              render();
+            }
+          });
+          if (window.JonathanModules?.tools) {
+            window.JonathanModules.tools.bindSystemTools(mainEl, ctx);
+          }
+        }
+      }
+
+      renderFloatingOrb();
+    }
+
+    /* ============================================================
+       4. SMART BRAIN v3.5 + FLOATING AI ORB + CONTINUOUS VOICE + VOICE DIARY
+          (Persistent input shell — never wipes user typing during speech/status updates)
+       ============================================================ */
+    const CONT_VOICE_KEY = 'jonathan_continuous_voice_v1';
+
+    const brainChatState = {
+      isOpen: false,
+      isSpeaking: false,
+      isListening: false,
+      continuousMode: (() => {
+        try { return localStorage.getItem(CONT_VOICE_KEY) !== '0'; } catch (_) { return true; }
+      })(),
+      speechSeq: 0,
+      messages: [
+        { role: 'bot', text: "Hi! I am Jonathan v3.5 (100% private & offline, English + తెలుగు). Try “Daily summary”, “What's next?”, “When am I free?”, “Verse about peace”, “Add prayer: ...”, or “ఒక వాక్యం చెప్పు”." }
+      ],
+      quickReplies: ['Daily summary', "What's next?", 'Give me a verse', 'Show my goals']
+    };
+
+    function renderFloatingOrb() {
+      let orb = document.getElementById('jonathan-floating-orb');
+      if (!orb) {
+        orb = document.createElement('button');
+        orb.id = 'jonathan-floating-orb';
+        orb.type = 'button';
+        orb.className = 'jonathan-floating-orb';
+        orb.setAttribute('aria-label', 'Talk to Jonathan');
+        orb.addEventListener('click', () => {
+          if (brainChatState.isSpeaking) {
+            cancelBrainSpeech();
+            showToast('🔇 Stopped speaking');
+            return;
+          }
+          openSmartBrainModal(true);
+        });
+        document.body.appendChild(orb);
+      }
+      if (brainChatState.isOpen) {
+        orb.style.display = 'none';
+      } else {
+        orb.style.display = 'flex';
+        orb.classList.toggle('speaking', brainChatState.isSpeaking);
+        orb.textContent = brainChatState.isSpeaking ? '🔇' : '🎙️';
+        orb.title = brainChatState.isSpeaking ? 'Tap to silence Jonathan' : 'Tap to speak to Jonathan';
+      }
+    }
+
+    function cancelBrainSpeech() {
+      brainChatState.speechSeq += 1;
+      brainChatState.isSpeaking = false;
+      if (window.JonathanModules?.voice?.stopSpeaking) {
+        window.JonathanModules.voice.stopSpeaking();
+      }
+      renderFloatingOrb();
+      if (brainChatState.isOpen) renderBrainModal();
+    }
+
+    function closeSmartBrainModal() {
+      brainChatState.speechSeq += 1;
+      brainChatState.isOpen = false;
+      brainChatState.isSpeaking = false;
+      brainChatState.isListening = false;
+      if (window.JonathanModules?.voice?.stopSpeaking) {
+        window.JonathanModules.voice.stopSpeaking();
+      }
+      renderBrainModal();
+      renderFloatingOrb();
+    }
+
+    async function runBrainVoiceTurn() {
+      if (!brainChatState.isOpen || brainChatState.isListening) return;
+      if (!window.JonathanModules?.voice?.listenOnce) {
+        showToast('Voice module not ready.');
+        return;
+      }
+      brainChatState.speechSeq += 1;
+      const mySeq = brainChatState.speechSeq;
+      brainChatState.isSpeaking = false;
+      brainChatState.isListening = true;
+      renderBrainModal();
+
+      const res = await window.JonathanModules.voice.listenOnce();
+      brainChatState.isListening = false;
+      if (!brainChatState.isOpen || mySeq !== brainChatState.speechSeq) {
+        renderBrainModal();
+        return;
+      }
+
+      if (res?.ok && res.text) {
+        await sendBrainMessage(res.text, { fromVoice: true });
+      } else {
+        renderBrainModal();
+        if (res?.error) showToast(res.error);
+      }
+    }
+
+    async function sendBrainMessage(text, opts = {}) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+
+      brainChatState.speechSeq += 1;
+      const mySeq = brainChatState.speechSeq;
+      brainChatState.isSpeaking = false;
+      if (window.JonathanModules?.voice?.stopSpeaking) {
+        window.JonathanModules.voice.stopSpeaking();
+      }
+
+      brainChatState.messages.push({ role: 'user', text: clean });
+      brainChatState.quickReplies = [];
+      renderBrainModal();
+
+      let res = null;
+      if (window.JonathanBrainBridge?.say) {
+        res = await window.JonathanBrainBridge.say(clean, getModuleContext());
+      } else {
+        res = { reply: 'Smart Brain module is still loading — please try again in a second.', quickReplies: [] };
+      }
+
+      if (mySeq !== brainChatState.speechSeq) return;
+
+      const replyText = (res && res.reply) || "I didn't catch that — could you say it another way?";
+      brainChatState.messages.push({ role: 'bot', text: replyText });
+      brainChatState.quickReplies = Array.isArray(res?.quickReplies) ? res.quickReplies : [];
+      renderBrainModal();
+
+      const voiceOn = localStorage.getItem('jonathan_voice_reply_enabled_v1') !== '0';
+      if (voiceOn && window.JonathanModules?.voice?.speakWarm && brainChatState.isOpen) {
+        brainChatState.isSpeaking = true;
+        renderBrainModal();
+        renderFloatingOrb();
+        try {
+          await window.JonathanModules.voice.speakWarm(replyText);
+        } catch (_) {}
+        if (mySeq === brainChatState.speechSeq) {
+          brainChatState.isSpeaking = false;
+          renderBrainModal();
+          renderFloatingOrb();
+          const isGoodbye = res?.intent === 'goodbye' || res?.intent === 'good_night' || res?.intent === 'voice_off';
+          if (opts.fromVoice && brainChatState.continuousMode && brainChatState.isOpen && !isGoodbye) {
+            setTimeout(() => {
+              if (brainChatState.isOpen && mySeq === brainChatState.speechSeq && !brainChatState.isListening && !brainChatState.isSpeaking) {
+                runBrainVoiceTurn();
+              }
+            }, 380);
+          }
+        }
+      }
+    }
+
+    function ensureBrainModalDom() {
+      let backdrop = document.getElementById('jonathan-brain-modal');
+      if (backdrop) return backdrop;
+
+      backdrop = document.createElement('div');
+      backdrop.id = 'jonathan-brain-modal';
+      backdrop.className = 'brain-modal-backdrop';
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeSmartBrainModal();
+      });
+
+      backdrop.innerHTML = `
+        <div class="brain-modal-sheet" role="dialog" aria-label="Jonathan Smart Brain">
+          <div class="brain-modal-head">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:1rem;">🧠 Jonathan Smart Brain</div>
+              <div id="brain-status-line" style="font-size:0.74rem;opacity:0.92;"></div>
+            </div>
+            <div class="brain-head-controls">
+              <button type="button" id="btn-brain-stop-speech" class="brain-pill-stop" title="Stop Jonathan speaking" style="display:none;">🔇 Stop</button>
+              <button type="button" id="btn-brain-toggle-cont" class="brain-pill-toggle" title="Toggle continuous voice conversation"></button>
+              <button type="button" id="btn-close-brain-modal" style="color:#fff;font-size:1.1rem;padding:4px 6px;">✕</button>
+            </div>
+          </div>
+          <div id="brain-chat-log" class="brain-chat-log"></div>
+          <div id="brain-quick-row" class="brain-quick-row"></div>
+          <form id="brain-chat-form" class="brain-input-row" autocomplete="off">
+            <button type="button" id="btn-brain-mic" class="btn btn-soft" title="Speak to Jonathan" aria-label="Speak to Jonathan" style="padding:10px 12px;font-size:1.05rem;">🎙️</button>
+            <input id="brain-chat-input" class="form-input" type="text" placeholder="Tap 🎙️ or type..." style="flex:1;" />
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+
+      backdrop.querySelector('#btn-close-brain-modal')?.addEventListener('click', closeSmartBrainModal);
+      backdrop.querySelector('#btn-brain-stop-speech')?.addEventListener('click', cancelBrainSpeech);
+      backdrop.querySelector('#btn-brain-toggle-cont')?.addEventListener('click', () => {
+        brainChatState.continuousMode = !brainChatState.continuousMode;
+        try { localStorage.setItem(CONT_VOICE_KEY, brainChatState.continuousMode ? '1' : '0'); } catch (_) {}
+        renderBrainModal();
+        showToast(brainChatState.continuousMode ? '🔁 Continuous Voice ON' : '🔁 Continuous Voice OFF');
+      });
+      backdrop.querySelector('#btn-brain-mic')?.addEventListener('click', runBrainVoiceTurn);
+
+      const form = backdrop.querySelector('#brain-chat-form');
+      if (form) {
+        const inp = backdrop.querySelector('#brain-chat-input');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = inp?.value || '';
+          if (!val.trim()) return;
+          if (inp) inp.value = '';
+          sendBrainMessage(val, { fromVoice: false });
+        });
+      }
+
+      return backdrop;
+    }
+
+    function renderBrainModal() {
+      const backdrop = ensureBrainModalDom();
+      if (!brainChatState.isOpen) {
+        backdrop.classList.remove('open');
+        renderFloatingOrb();
+        return;
+      }
+      backdrop.classList.add('open');
+      renderFloatingOrb();
+
+      const statusLine = brainChatState.isListening
+        ? '🎙️ Listening to you...'
+        : brainChatState.isSpeaking
+        ? '🔊 Speaking... (tap 🔇 or 🎙️ to interrupt)'
+        : brainChatState.continuousMode
+        ? '🔁 Continuous Voice ON • Tap 🎙️ to converse'
+        : 'Alarms • Schedule • Diary • Verses • Stories • Jokes';
+
+      const statusEl = backdrop.querySelector('#brain-status-line');
+      if (statusEl) statusEl.textContent = statusLine;
+
+      const stopBtn = backdrop.querySelector('#btn-brain-stop-speech');
+      if (stopBtn) stopBtn.style.display = brainChatState.isSpeaking ? 'inline-block' : 'none';
+
+      const contBtn = backdrop.querySelector('#btn-brain-toggle-cont');
+      if (contBtn) {
+        contBtn.classList.toggle('active', brainChatState.continuousMode);
+        contBtn.textContent = `🔁 ${brainChatState.continuousMode ? 'Auto ON' : 'Auto OFF'}`;
+      }
+
+      const micBtn = backdrop.querySelector('#btn-brain-mic');
+      if (micBtn) {
+        micBtn.disabled = brainChatState.isListening;
+        micBtn.textContent = brainChatState.isListening ? '⏳' : '🎙️';
+      }
+
+      const logEl = backdrop.querySelector('#brain-chat-log');
+      if (logEl) {
+        logEl.innerHTML = brainChatState.messages
+          .map((m) => `<div class="brain-bubble ${m.role === 'user' ? 'user' : 'bot'}">${escapeHtml(m.text)}</div>`)
+          .join('');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      const quickEl = backdrop.querySelector('#brain-quick-row');
+      if (quickEl) {
+        quickEl.innerHTML = (brainChatState.quickReplies || [])
+          .map((q) => `<button type="button" class="brain-quick-chip" data-brain-quick="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+          .join('');
+        quickEl.querySelectorAll('[data-brain-quick]').forEach((btn) => {
+          btn.addEventListener('click', () => sendBrainMessage(btn.dataset.brainQuick, { fromVoice: false }));
+        });
+      }
+    }
+
+    function openSmartBrainModal(autoListen = false) {
+      brainChatState.isOpen = true;
+      renderBrainModal();
+      if (autoListen) {
+        setTimeout(() => {
+          if (brainChatState.isOpen) runBrainVoiceTurn();
+        }, 160);
+      }
+    }
+    window.openSmartBrainModal = openSmartBrainModal;
+
+    /* ============================================================
+       4B. 1-TAP VOICE DIARY DICTATION SHEET (UNIFIED DIARY SCHEMA)
+       ============================================================ */
+    const voiceDiaryState = {
+      isOpen: false,
+      date: '',
+      passage: '',
+      message: '',
+      prayer: ''
+    };
+
+    function openVoiceDiaryModal() {
+      voiceDiaryState.isOpen = true;
+      // Always refresh date to today when opening a fresh entry (fixes midnight staleness)
+      if (!voiceDiaryState.passage && !voiceDiaryState.message && !voiceDiaryState.prayer) {
+        voiceDiaryState.date = getLocalDateIso();
+      } else if (!voiceDiaryState.date) {
+        voiceDiaryState.date = getLocalDateIso();
+      }
+      renderVoiceDiaryModal();
+    }
+
+    function renderVoiceDiaryModal() {
+      let backdrop = document.getElementById('jonathan-voice-diary-modal');
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'jonathan-voice-diary-modal';
+        backdrop.className = 'brain-modal-backdrop';
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            voiceDiaryState.isOpen = false;
+            renderVoiceDiaryModal();
+          }
+        });
+        document.body.appendChild(backdrop);
+      }
+      if (!voiceDiaryState.isOpen) {
+        backdrop.classList.remove('open');
+        return;
+      }
+      backdrop.classList.add('open');
+
+      backdrop.innerHTML = `
+        <div class="brain-modal-sheet" role="dialog" aria-label="Voice Diary">
+          <div class="brain-modal-head">
+            <div>
+              <div style="font-weight:700;font-size:1rem;">🎙️ Voice Diary Entry</div>
+              <div style="font-size:0.74rem;opacity:0.9;">Tap any mic button to dictate in English or తెలుగు</div>
+            </div>
+            <button type="button" id="btn-close-vdiary" style="color:#fff;font-size:1.1rem;padding:4px 8px;">✕</button>
+          </div>
+          <form id="voice-diary-form" style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="form-label" for="vd-date">Date</label>
+              <input id="vd-date" class="form-input" type="date" value="${escapeHtml(voiceDiaryState.date || getLocalDateIso())}" required />
+            </div>
+
+            <div>
+              <div class="voice-field-head">
+                <label class="form-label" for="vd-passage" style="margin:0;">Bible Reading / Passage</label>
+                <button type="button" class="voice-dictate-mini" data-vd-mic="passage">🎙️ Speak</button>
+              </div>
+              <input id="vd-passage" class="form-input" type="text" placeholder="e.g., Psalm 23 or Romans 8" value="${escapeHtml(voiceDiaryState.passage)}" />
+            </div>
+
+            <div>
+              <div class="voice-field-head">
+                <label class="form-label" for="vd-message" style="margin:0;">What God Showed Me / Reflection</label>
+                <button type="button" class="voice-dictate-mini" data-vd-mic="message">🎙️ Speak</button>
+              </div>
+              <textarea id="vd-message" class="form-textarea" placeholder="Speak or type your reflection...">${escapeHtml(voiceDiaryState.message)}</textarea>
+            </div>
+
+            <div>
+              <div class="voice-field-head">
+                <label class="form-label" for="vd-prayer" style="margin:0;">Prayer Note</label>
+                <button type="button" class="voice-dictate-mini" data-vd-mic="prayer">🎙️ Speak</button>
+              </div>
+              <textarea id="vd-prayer" class="form-textarea" style="min-height:70px;" placeholder="Speak or type your prayer...">${escapeHtml(voiceDiaryState.prayer)}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">💾 Save to Diary Book</button>
+          </form>
+        </div>
+      `;
+
+      const syncFields = () => {
+        voiceDiaryState.date = backdrop.querySelector('#vd-date')?.value || getLocalDateIso();
+        voiceDiaryState.passage = backdrop.querySelector('#vd-passage')?.value || '';
+        voiceDiaryState.message = backdrop.querySelector('#vd-message')?.value || '';
+        voiceDiaryState.prayer = backdrop.querySelector('#vd-prayer')?.value || '';
+      };
+
+      backdrop.querySelector('#btn-close-vdiary')?.addEventListener('click', () => {
+        syncFields();
+        voiceDiaryState.isOpen = false;
+        renderVoiceDiaryModal();
+      });
+
+      backdrop.querySelectorAll('[data-vd-mic]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          syncFields();
+          const field = btn.dataset.vdMic;
+          if (!window.JonathanModules?.voice?.listenOnce) {
+            showToast('Voice module not ready.');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = '⏳ Listening...';
+          const res = await window.JonathanModules.voice.listenOnce();
+          btn.disabled = false;
+          btn.textContent = '🎙️ Speak';
+          if (res?.ok && res.text) {
+            const cur = String(voiceDiaryState[field] || '').trim();
+            voiceDiaryState[field] = cur ? `${cur} ${res.text}` : res.text;
+            renderVoiceDiaryModal();
+          } else if (res?.error) {
+            showToast(res.error);
+          }
+        });
+      });
+
+      backdrop.querySelector('#voice-diary-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        syncFields();
+        if (!voiceDiaryState.message.trim() && !voiceDiaryState.passage.trim() && !voiceDiaryState.prayer.trim()) {
+          showToast('Please speak or type a reflection, passage, or prayer first.');
+          return;
+        }
+        const now = new Date();
+        const nowIso = now.toISOString();
+        const savedDate = voiceDiaryState.date || getLocalDateIso(now);
+        const record = {
+          id: db.generateId('diary'),
+          date: savedDate,
+          time: getLocalTimeHHMM(now),
+          passage: voiceDiaryState.passage.trim(),
+          message: voiceDiaryState.message.trim(),
+          prayerNote: voiceDiaryState.prayer.trim(),
+          freeWriting: '',
+          createdAt: nowIso,
+          updatedAt: nowIso
+        };
+        await db.put(STORES.DIARY_ENTRIES, record);
+        voiceDiaryState.isOpen = false;
+        voiceDiaryState.passage = '';
+        voiceDiaryState.message = '';
+        voiceDiaryState.prayer = '';
+        voiceDiaryState.date = getLocalDateIso();
+        renderVoiceDiaryModal();
+        if (window.JonathanModules?.diary?.openDate) {
+          window.JonathanModules.diary.openDate(savedDate);
+        }
+        await refreshData();
+        render();
+        showToast('📖 Voice diary entry saved!');
+      });
+    }
+
+    // Android Native App Shortcuts & Deep Links (v3.5)
+    function handleNativeShortcutAction(action) {
+      const act = String(action || '').trim().toLowerCase();
+      if (!act) return false;
+
+      if (act === 'talk') {
+        openSmartBrainModal(true);
+        return true;
+      }
+      if (act === 'voice_diary') {
+        openDiaryBook();
+        setTimeout(() => openVoiceDiaryModal(), 120);
+        return true;
+      }
+      if (act === 'summary') {
+        openCompanionHub('summary');
+        return true;
+      }
+      if (act === 'alarms') {
+        openAlarmsTab();
+        return true;
+      }
+      return false;
+    }
+
+    async function checkAndConsumeNativeShortcut() {
+      const plugin = window.Capacitor?.Plugins?.JonathanAlarm;
+      if (!plugin || typeof plugin.consumeLaunchShortcut !== 'function') return false;
+      try {
+        const res = await plugin.consumeLaunchShortcut();
+        if (res && res.action) {
+          return handleNativeShortcutAction(res.action);
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function wireNativeShortcutListener() {
+      const plugin = window.Capacitor?.Plugins?.JonathanAlarm;
+      if (!plugin || typeof plugin.addListener !== 'function') return;
+      try {
+        plugin.addListener('shortcutTriggered', (payload) => {
+          if (payload && payload.action) {
+            handleNativeShortcutAction(payload.action);
+          }
+        });
+      } catch (_) {}
+    }
+
+    window.addEventListener('pagehide', persistNavState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        persistNavState();
+      } else if (document.visibilityState === 'visible') {
+        syncMidnightRollover(true);
+        checkAndConsumeNativeShortcut();
+      }
+    });
+    setInterval(() => syncMidnightRollover(true), 60000);
+
+    // Wait for DOMContentLoaded so deferred ES module (brain-bridge.js) is guaranteed ready
+    async function initApp() {
+      await refreshData();
+      render();
+      wireNativeShortcutListener();
+
+      const ctx = getModuleContext();
+      const handledNativeShortcut = await checkAndConsumeNativeShortcut();
+      if (handledNativeShortcut) return;
+
+      let launchAction = '';
+      try {
+        launchAction = new URLSearchParams(window.location.search).get('action') || '';
+      } catch (_) {}
+
+      if (launchAction) {
+        try {
+          history.replaceState({}, '', window.location.pathname);
+        } catch (_) {}
+        if (handleNativeShortcutAction(launchAction)) return;
+      }
+
+      if (window.JonathanModules?.voice?.maybeShowWelcome) {
+        window.JonathanModules.voice.maybeShowWelcome(ctx);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp, { once: true });
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+    </html>
